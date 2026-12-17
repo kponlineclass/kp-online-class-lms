@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KP ONLINE CLASS | LMS Demo</title>
+<style>
+:root{--navy:#142d50;--blue:#2167b2;--bg:#f3f6fb;--ink:#1d2b3d;--muted:#64748b;--line:#e3e9f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans Sinhala",sans-serif;color:var(--ink)}
+button,input,select{font:inherit}.hidden{display:none!important}.shell{min-height:100vh}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:800;letter-spacing:.4px}.brand small{display:block;font-weight:400;color:#c9d8eb;margin-top:4px}
+main{max-width:1120px;margin:28px auto;padding:0 18px}
+.login{max-width:430px;margin:55px auto;background:white;padding:28px;border-radius:18px;box-shadow:0 10px 35px #17385b12}
+h1,h2,h3,p{margin-top:0}.sub{color:var(--muted);line-height:1.6}.field{display:block;margin:15px 0}.field span{display:block;font-size:14px;margin-bottom:7px;font-weight:600}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white}
+.btn{border:0;background:var(--blue);color:white;padding:12px 17px;border-radius:10px;cursor:pointer;font-weight:700}
+.btn.secondary{background:#eaf1fb;color:var(--navy)}.btn.danger{background:#a83232}.btn:disabled{opacity:.5}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}
+.error{color:#b42318;font-size:13px;min-height:18px}
+.layout{display:grid;grid-template-columns:230px 1fr;gap:20px}
+.side,.panel,.tile{background:white;border:1px solid var(--line);border-radius:15px}
+.side{padding:16px;height:max-content}.side button{display:block;width:100%;text-align:left;margin:5px 0;background:transparent;color:var(--ink);border:0;padding:11px;border-radius:9px;cursor:pointer}
+.side button.active,.side button:hover{background:#edf4ff;color:var(--blue);font-weight:700}
+.content{min-width:0}.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tile{padding:18px}.tile b{font-size:25px;display:block;margin:8px 0}.tile small{color:var(--muted)}
+.panel{padding:20px;margin-top:16px}.panel h3{margin-bottom:14px}
+.item{border:1px solid var(--line);padding:13px;border-radius:10px;margin:9px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.item small{display:block;color:var(--muted);margin-top:5px}
+.tag{font-size:11px;background:#eaf1fb;color:#24558e;border-radius:20px;padding:5px 9px;white-space:nowrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.empty{color:var(--muted);padding:18px;text-align:center}
+.formrow{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.formrow .field{margin:5px 0}
+.demo{background:#fff8e8;border:1px solid #f2dfb2;padding:11px;border-radius:10px;font-size:13px;line-height:1.6;margin-top:16px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{display:flex;overflow:auto;gap:4px}.side button{white-space:nowrap;width:auto}.grid{grid-template-columns:1fr 1fr}.welcome{align-items:flex-start;flex-direction:column}}
+@media(max-width:460px){.grid,.formrow{grid-template-columns:1fr}.item{align-items:flex-start;flex-direction:column}header{padding:15px 18px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div class="brand">KP ONLINE CLASS<small>ICT • ONLINE LEARNING PORTAL</small></div><div id="headerUser" class="hidden"></div></header>
+<main>
+<section id="loginView" class="login">
+<h2>Student / Admin Login</h2><p class="sub">ඔබගේ Username සහ Password භාවිතයෙන් ඇතුළු වන්න.</p>
+<label class="field"><span>Username</span><input id="username" autocomplete="username" placeholder="උදා: KP1001"></label>
+<label class="field"><span>Password</span><input id="password" type="password" autocomplete="current-password" placeholder="Password"></label>
+<div id="loginError" class="error"></div><button class="btn" style="width:100%" onclick="login()">Login / ඇතුළු වන්න</button>
+<div class="demo"><b>Demo access only</b><br>Admin: <b>admin</b> / <b>KPdemo2026!</b><br>Student: <b>KP1001</b> / <b>Student2026!</b><br>මෙම Demo ගිණුම් සැබෑ සිසුන් සඳහා භාවිත නොකරන්න.</div>
+<p class="note">මෙය පෙනුම සහ මූලික ක්‍රියාකාරීත්වය පරීක්ෂා කිරීමේ prototype එකකි. මෙහි login එක සැබෑ ආරක්ෂිත authentication එකක් නොවේ.</p>
+</section>
+<section id="appView" class="hidden">
+<div class="welcome"><div><h2 id="welcomeTitle">Dashboard</h2><p class="sub" id="welcomeSub">KP Online Class වෙත සාදරයෙන් පිළිගනිමු.</p></div><button class="btn secondary" onclick="logout()">Logout</button></div>
+<div class="layout">
+<nav class="side" id="nav"></nav>
+<div class="content" id="content"></div>
+</div>
+</section>
+</main><footer>KP ONLINE CLASS • LMS Prototype v1.0</footer>
+</div>
+<script>
+const demoUsers={admin:{password:"KPdemo2026!",role:"admin",name:"KP Sir"},KP1001:{password:"Student2026!",role:"student",name:"Demo Student",grade:"Grade 10"}};
+let current=null,active="overview";
+let materials=[
+ {type:"Tute PDF",title:"පරිගණකය හඳුනාගැනීම",grade:"Grade 10",url:"https://drive.google.com/"},
+ {type:"Video",title:"Introduction to ICT",grade:"Grade 10",url:"https://www.youtube.com/"},
+ {type:"Assignment",title:"Lesson 01 – Practice",grade:"Grade 10",url:"#"}
+];
+function login(){
+ const u=document.getElementById("username").value.trim(),p=document.getElementById("password").value;
+ const x=demoUsers[u]; if(!x||x.password!==p){document.getElementById("loginError").textContent="Username හෝ Password වැරදියි.";return}
+ current={username:u,...x};active="overview";
+ document.getElementById("loginView").classList.add("hidden");document.getElementById("appView").classList.remove("hidden");
+ document.getElementById("headerUser").textContent=x.name;document.getElementById("headerUser").classList.remove("hidden");render();
+}
+function logout(){current=null;document.getElementById("appView").classList.add("hidden");document.getElementById("headerUser").classList.add("hidden");document.getElementById("loginView").classList.remove("hidden");document.getElementById("password").value=""}
+function navItems(){return current.role==="admin"?[["overview","Dashboard"],["students","Students / සිසුන්"],["materials","Learning Materials"],["assignments","Assignments"],["settings","Settings"]]:[["overview","My Dashboard"],["materials","My Lessons"],["assignments","Assignments"],["results","My Progress"]]}
+function render(){
+ document.getElementById("welcomeTitle").textContent=current.role==="admin"?"Admin Dashboard":"ආයුබෝවන්, "+current.name;
+ document.getElementById("welcomeSub").textContent=current.role==="admin"?"පන්තිය සහ ඉගෙනුම් අන්තර්ගතය කළමනාකරණය කරන්න.":(current.grade+" • ඔබගේ පාඩම් සහ පැවරුම් මෙතැනින් ලබාගන්න.");
+ document.getElementById("nav").innerHTML=navItems().map(([id,label])=>`<button class="${active===id?'active':''}" onclick="active='${id}';render()">${label}</button>`).join("");
+ const c=document.getElementById("content");
+ if(active==="overview") c.innerHTML=current.role==="admin"?adminHome():studentHome();
+ if(active==="students") c.innerHTML=studentsPage();
+ if(active==="materials") c.innerHTML=materialsPage();
+ if(active==="assignments") c.innerHTML=assignmentsPage();
+ if(active==="results") c.innerHTML='<div class="panel"><h3>My Progress / මගේ ප්‍රගතිය</h3><p class="sub">ඔබගේ ලකුණු සහ ප්‍රගති වාර්තා මෙහි පෙන්වනු ඇත. (Demo)</p></div>';
+ if(active==="settings") c.innerHTML='<div class="panel"><h3>Settings / සැකසුම්</h3><p class="sub">භාෂාව, පන්ති සහ ගිණුම් සැකසුම් මෙහි කළමනාකරණය කිරීමට සැලසුම් කර ඇත.</p></div>';
+}
+function adminHome(){return `<div class="grid"><div class="tile">👨‍🎓<b>100–300</b><small>Target Students</small></div><div class="tile">📚<b>${materials.filter(x=>x.type==='Tute PDF').length}</b><small>Tutes (Demo)</small></div><div class="tile">🎬<b>${materials.filter(x=>x.type==='Video').length}</b><small>Videos (Demo)</small></div></div><div class="panel"><h3>Quick Actions / ඉක්මන් ක්‍රියා</h3><div class="actions"><button class="btn" onclick="active='materials';render()">Add Learning Material</button><button class="btn secondary" onclick="active='students';render()">View Students</button></div></div>`}
+function studentHome(){return `<div class="grid"><div class="tile">📘<b>${current.grade}</b><small>My Class</small></div><div class="tile">📄<b>${materials.filter(x=>x.type==='Tute PDF'&&x.grade===current.grade).length}</b><small>Available Tutes</small></div><div class="tile">📝<b>1</b><small>Pending Assignment (Demo)</small></div></div><div class="panel"><h3>Continue Learning / ඉගෙනීම දිගටම කරගෙන යන්න</h3><p class="sub">ඔබගේ ශ්‍රේණියට අදාළ Tute සහ Video පාඩම් ලබාගන්න.</p><button class="btn" onclick="active='materials';render()">View My Lessons</button></div>`}
+function studentsPage(){return `<div class="panel"><h3>Students / සිසුන්</h3><p class="sub">Prototype එකේ Demo Student පමණක් පෙන්වයි. සැබෑ student registration එක Backend එක සම්බන්ධ කළ පසු එක් කරමු.</p><div class="item"><div><b>KP1001 – Demo Student</b><small>Grade 10 • Active (Demo)</small></div><span class="tag">Student</span></div></div>`}
+function materialsPage(){
+ let visible=current.role==="admin"?materials:materials.filter(m=>m.grade===current.grade);
+ return `${current.role==="admin"?`<div class="panel"><h3>Add Material / ඉගෙනුම් ද්‍රව්‍යයක් එක් කරන්න</h3><div class="formrow"><label class="field"><span>Type</span><select id="mtype"><option>Tute PDF</option><option>Video</option><option>Assignment</option></select></label><label class="field"><span>Grade</span><select id="mgrade">${[6,7,8,9,10,11].map(n=>`<option>Grade ${n}</option>`).join("")}</select></label><label class="field"><span>Title</span><input id="mtitle" placeholder="පාඩමේ නම"></label><label class="field"><span>Google Drive / YouTube URL</span><input id="murl" placeholder="https://..."></label></div><button class="btn" onclick="addMaterial()">Add Material</button><div id="addMsg" class="note"></div></div>`:""}<div class="panel"><h3>${current.role==="admin"?"All Learning Materials":"My Lessons"} / පාඩම්</h3>${visible.length?visible.map((m,i)=>`<div class="item"><div><b>${escapeHtml(m.title)}</b><small>${m.type} • ${m.grade}</small></div><div class="actions"><span class="tag">${m.type}</span><a class="btn secondary" href="${safeUrl(m.url)}" target="_blank" rel="noopener">Open</a></div></div>`).join(""):'<div class="empty">මෙම ශ්‍රේණියට දැනට පාඩම් එක් කර නැත.</div>'}</div>`;
+}
+function assignmentsPage(){let a=materials.filter(m=>m.type==="Assignment"&&(current.role==="admin"||m.grade===current.grade));return `<div class="panel"><h3>Assignments / පැවරුම්</h3>${a.length?a.map(m=>`<div class="item"><div><b>${escapeHtml(m.title)}</b><small>${m.grade}</small></div><a class="btn secondary" href="${safeUrl(m.url)}" target="_blank" rel="noopener">View</a></div>`).join(""):'<div class="empty">පැවරුම් නොමැත.</div>'}<p class="note">Student upload, teacher marking සහ marks release පහසුකම් Backend අදියරේදී සම්බන්ධ කරනු ඇත.</p></div>`}
+function addMaterial(){
+ const type=document.getElementById("mtype").value,grade=document.getElementById("mgrade").value,title=document.getElementById("mtitle").value.trim(),url=document.getElementById("murl").value.trim();
+ if(!title||!/^https:\/\/.+/i.test(url)){document.getElementById("addMsg").textContent="Title සහ https:// URL එකක් ඇතුළත් කරන්න.";return}
+ materials.unshift({type,grade,title,url});render();active="materials";render();
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeUrl(s){try{const u=new URL(s);return u.protocol==="https:"?u.href:"#"}catch(e){return "#"}}
+</script>
+</body></html>
